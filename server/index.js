@@ -6,4 +6,5 @@ const resources = (name) => path.join(__dirname, "resources", name);
 
 createServer({
   paths: { logs: resources("logs"), backups: resources("backups"), uploads: resources("uploads") },
+  origins: ["http://localhost:5174"]
 }).start();

@@ -65,7 +65,13 @@ export default function FrameworkApp({
   dataProvider,
   authProvider,
 }) {
+
+
+
+
   configureFramework(config);
+
+  // console.log(configureFramework(config))
   setWorkspaceAreas(Object.keys(areas));
   const data = useMemo(() => dataProvider ?? mysqlOrmProvider(config.apiUrl), [config.apiUrl, dataProvider]);
   const auth = useMemo(() => authProvider ?? mysqlOrmAuthProvider(), [authProvider]);

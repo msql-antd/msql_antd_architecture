@@ -16,6 +16,7 @@ const config = {
   googleMapId: import.meta.env.VITE_GOOGLE_MAP_ID,
 }
 
+
 const routes = (
   <>
     <Route index element={<Home />} />
