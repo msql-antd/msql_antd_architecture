@@ -13,6 +13,7 @@ export default function useMap({
   center = DEFAULT_CENTER,
   zoom = 6,
   markers = EMPTY_ARRAY,
+  kinds = EMPTY_OBJECT,
   route = null,
   behaviors = EMPTY_OBJECT,
   providerOptions = EMPTY_OBJECT,
@@ -73,8 +74,8 @@ export default function useMap({
 
   useEffect(() => {
     if (state.status !== "ready") return;
-    controllerRef.current?.setMarkers(markers);
-  }, [markers, state.status]);
+    controllerRef.current?.setMarkers(markers, kinds);
+  }, [kinds, markers, state.status]);
 
   useEffect(() => {
     if (state.status !== "ready") return;
@@ -106,6 +107,7 @@ export default function useMap({
       fitBounds: (positions, options) => call("fitBounds", positions, options),
       getCurrentPosition: getBrowserPosition,
       getInstance: () => call("getInstance"),
+      getZoom: () => call("getZoom"),
       reload: () => {
         setState({ status: "loading", error: null });
         setReloadKey((key) => key + 1);
@@ -113,7 +115,7 @@ export default function useMap({
       resize: () => call("resize"),
       reverseGeocode: (position) => call("reverseGeocode", position),
       setCenter: (position, options) => call("setCenter", position, options),
-      setMarkers: (nextMarkers) => call("setMarkers", nextMarkers),
+      setMarkers: (nextMarkers, nextKinds) => call("setMarkers", nextMarkers, nextKinds),
       setRoute: (request) => call("setRoute", request),
       setZoom: (nextZoom) => call("setZoom", nextZoom),
     }),

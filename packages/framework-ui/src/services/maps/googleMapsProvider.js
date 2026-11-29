@@ -1,5 +1,7 @@
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { normalizePosition, normalizeTravelMode } from "./coordinates";
+import { glide, popupContent } from "./markers";
+import { createMarkerNode, createPopupNode } from "./markerNodes";
 import { frameworkConfig } from "../../core/config/frameworkConfig";
 
 const PROVIDER = "google";
@@ -26,20 +28,6 @@ const configureLoader = (options) => {
     setOptions(configuration);
     loaderConfiguration = signature;
   }
-};
-
-const makeMarkerContent = (definition) => {
-  const element = document.createElement("div");
-  element.setAttribute("aria-label", definition.title || "Map marker");
-  Object.assign(element.style, {
-    width: "18px",
-    height: "18px",
-    border: "3px solid white",
-    borderRadius: "999px",
-    background: definition.color || "#5e6ad2",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.35)",
-  });
-  return element;
 };
 
 const normalizeGoogleRoute = (raw) => ({
@@ -75,7 +63,8 @@ export const googleMapsProvider = {
     });
 
     let behaviors = {};
-    let markers = [];
+    let markers = new Map();
+    let openPopup = null;
     let polylines = [];
     let routeRequestId = 0;
 
@@ -88,11 +77,30 @@ export const googleMapsProvider = {
       });
     });
 
+    const zoomListener = map.addListener("zoom_changed", () => {
+      behaviors.onZoomEnd?.({ zoom: map.getZoom(), provider: PROVIDER });
+    });
+
+    // One popup at a time, like Mapbox; its content renders when it opens.
+    const popupNode = createPopupNode();
+    const infoWindow = new InfoWindow({ content: popupNode.element });
+    infoWindow.addListener("closeclick", () => {
+      openPopup = null;
+    });
+
+    // Markers by id: an update moves, restyles or removes only what changed.
+    const removeMarker = (entry, id) => {
+      entry.stopGlide?.();
+      entry.instance.map = null;
+      entry.node.destroy();
+      if (openPopup === id) {
+        infoWindow.close();
+        openPopup = null;
+      }
+    };
     const clearMarkers = () => {
-      markers.forEach(({ instance }) => {
-        instance.map = null;
-      });
-      markers = [];
+      markers.forEach(removeMarker);
+      markers = new Map();
     };
 
     const clearRoute = () => {
@@ -116,45 +124,56 @@ export const googleMapsProvider = {
         map.setZoom(nextZoom);
       },
 
-      setMarkers(definitions = []) {
-        clearMarkers();
-        markers = definitions.map((definition, index) => {
+      setMarkers(definitions = [], kinds = {}) {
+        const seen = new Set();
+        definitions.forEach((definition, index) => {
+          const id = String(definition.id ?? index);
           const position = normalizePosition(definition.position || definition);
-          const instance = new AdvancedMarkerElement({
-            map,
-            position,
-            title: definition.title,
-            content: makeMarkerContent(definition),
-            gmpDraggable: Boolean(definition.draggable),
-          });
+          seen.add(id);
+          let entry = markers.get(id);
 
-          instance.addListener("click", (event) => {
-            if (definition.popup) {
-              const content = document.createElement("div");
-              content.textContent = definition.popup;
-              new InfoWindow({ content }).open({ anchor: instance, map });
-            }
-            behaviors.onMarkerClick?.({
-              event,
-              marker: definition,
-              position: normalizePosition(instance.position),
-              provider: PROVIDER,
+          if (!entry) {
+            entry = { definition, position };
+            entry.node = createMarkerNode(definition, kinds, (event, current) => {
+              if (current.popup) {
+                popupNode.render(popupContent(current));
+                infoWindow.open({ anchor: entry.instance, map });
+                openPopup = id;
+              }
+              behaviors.onMarkerClick?.({ event, marker: current, position: entry.position, provider: PROVIDER });
             });
-          });
-          instance.addListener("dragend", (event) => {
-            const position = event.latLng
-              ? { lat: event.latLng.lat(), lng: event.latLng.lng() }
-              : normalizePosition(instance.position);
-            behaviors.onMarkerDragEnd?.({
-              event,
-              marker: definition,
-              position,
-              provider: PROVIDER,
+            entry.instance = new AdvancedMarkerElement({ map, position, content: entry.node.element });
+            entry.instance.addListener("dragend", (event) => {
+              entry.position = event.latLng
+                ? { lat: event.latLng.lat(), lng: event.latLng.lng() }
+                : normalizePosition(entry.instance.position);
+              behaviors.onMarkerDragEnd?.({ event, marker: entry.definition, position: entry.position, provider: PROVIDER });
             });
-          });
+            markers.set(id, entry);
+          } else {
+            entry.node.update(definition, kinds);
+            entry.stopGlide?.();
+            entry.stopGlide = glide(entry.position, position, (step) => {
+              entry.instance.position = step;
+            });
+            entry.position = position;
+            if (openPopup === id) popupNode.render(popupContent(definition));
+          }
 
-          return { id: definition.id ?? index, instance };
+          entry.definition = definition;
+          entry.instance.title = definition.title || "";
+          entry.instance.gmpDraggable = Boolean(definition.draggable);
         });
+
+        markers.forEach((entry, id) => {
+          if (seen.has(id)) return;
+          removeMarker(entry, id);
+          markers.delete(id);
+        });
+      },
+
+      getZoom() {
+        return map.getZoom();
       },
 
       async setRoute(request) {
@@ -228,7 +247,10 @@ export const googleMapsProvider = {
         routeRequestId += 1;
         clearMarkers();
         clearRoute();
+        infoWindow.close();
+        popupNode.destroy();
         mapClickListener.remove();
+        zoomListener.remove();
       },
     };
 

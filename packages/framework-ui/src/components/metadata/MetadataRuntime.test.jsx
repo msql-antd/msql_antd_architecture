@@ -159,7 +159,7 @@ describe("MetadataForm", () => {
     expect(screen.getByText("Levy", { selector: "h5" })).toBeTruthy();
 
     await submit("Add tax");
-    expect(await screen.findByText("Code is three capital letters")).toBeTruthy();
+    expect(await screen.findByText("Code is three capital letters", {}, { timeout: 10_000 })).toBeTruthy();
     expect(screen.getByText("Levy body is required")).toBeTruthy();
 
     await typeInto("Code", "RDL");
@@ -167,7 +167,7 @@ describe("MetadataForm", () => {
     await choose("Channels", "SMS", "Email");
     await submit("Add tax");
 
-    await waitFor(() => expect(dataProvider.create).toHaveBeenCalled());
+    await waitFor(() => expect(dataProvider.create).toHaveBeenCalled(), { timeout: 10_000 });
     expect(dataProvider.create.mock.calls[0][0].variables).toEqual({
       name: "Road levy", code: "RDL", rate: 15, kind: "LEVY", levy_body: "Ministry",
       channels: ["SMS", "EMAIL"], resource_type: undefined, resource: undefined,

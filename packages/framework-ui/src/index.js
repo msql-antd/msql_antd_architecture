@@ -94,6 +94,8 @@ export { default as useGlobalSelect } from './hooks/useGlobalSelect.jsx';
 export { useTheme } from './hooks/useTheme.jsx';
 export { default as useSider } from './hooks/useSider.jsx';
 export { default as useMap } from './hooks/useMap';
+export { default as useLiveMarkers } from './hooks/useLiveMarkers';
+export { registerMapProvider, listMapProviders } from './services/maps';
 export { default as useMasonry } from './hooks/useMasonary.jsx';
 export { default as useDraggable } from './hooks/useDraggable.jsx';
 export { default as useScrollToTop } from './hooks/useScrolToTop.jsx';

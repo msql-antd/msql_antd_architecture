@@ -203,14 +203,21 @@ Needs the map key in <FrameworkApp config>: mapboxAccessToken for Mapbox, google
 | provider | config.mapProvider, then "mapbox" | "mapbox" or "google" |
 | center | Ghana (7.9465, -1.0232) | { lat, lng } |
 | zoom | 6 | Zoom level |
-| markers | [] | [{ id, position: { lat, lng }, title, popup, color, draggable }] |
+| markers | [] | [{ id, position: { lat, lng }, kind, status, rotation, icon, label, title, color, popup, draggable, data }]. Only id and position are needed; a marker without a kind is a small dot in color |
+| kinds | {} | How each kind of marker looks: { vehicle: { label, shape, size, icon, color, statuses } } (see Live maps below) |
+| legend | false | Shows the On the map card: each kind with its count and a checkbox to show or hide it, then the status colours |
+| cluster | false | Groups markers that crowd together when zoomed out; true, or { radius: 60, maxZoom: 16 } (pixels, and the zoom where grouping stops). A click on a group zooms to its markers |
+| popup | none | The popup of every marker without its own: text, a React node, or a function of the marker, such as (marker) => <VanCard van={marker.data} /> |
+| selectedId | none | The id of the marker to ring as selected |
 | route | — | { origin, destination, travelMode }: draws a route; travelMode is driving (default), walking, bicycling or transit |
 | behaviors | — | Callbacks: onMapClick, onMarkerClick, onMarkerDragEnd (each gets { position, marker, event, provider }), onRoute(result), onError(error) |
 | providerOptions | — | { style, mapOptions } for Mapbox; { mapId, apiKey, mapOptions } for Google |
 | className / style | — | The map box is at least 280 px high; give it a height |
 | loadingFallback / errorFallback | spinner / message | What shows while loading / when the map fails |
 
-A ref gives the map's actions: setCenter(position, { zoom, animate }), setZoom, setMarkers, setRoute, clearRoute, fitBounds(positions), reverseGeocode(position), getCurrentPosition(), resize(), reload(), getInstance() (the Mapbox or Google map object).
+A ref gives the map's actions: setCenter(position, { zoom, animate }), setZoom, getZoom(), setMarkers, setRoute, clearRoute, fitBounds(positions), reverseGeocode(position), getCurrentPosition(), resize(), reload(), getInstance() (the Mapbox or Google map object).
+
+Markers are updated by id: when the markers prop changes, a marker that moved glides to its new position (it jumps for people whose device asks for less motion), a changed status recolours it, new ids appear and missing ids are removed. An open popup stays open and shows the new values. Popups and the marker drawing are the same on Mapbox and Google.
 
 ```jsx Branch map
 const map = useRef(null)
@@ -225,6 +232,80 @@ const map = useRef(null)
 />
 <Button onClick={() => map.current.fitBounds(branches.map((b) => ({ lat: b.lat, lng: b.lng })))}>Show all</Button>
 ```
+
+## Live maps
+
+Vehicles, incidents and depots on one map, kept current as the server reports positions: like a delivery or ride-hailing operations screen.
+
+1. **Describe the kinds** — Give each kind of marker its label, shape (circle or square), an icon (an Ant Design icon name such as WarningOutlined, an image address, or a React element) and its colours. statuses maps a marker's status to a colour, or to { color, label, icon }.
+2. **Start from your records** — Load them as usual (useList) and turn each into a marker: id, position, kind, status, and anything else in data.
+3. **Keep them current** — useLiveMarkers(event, { initial }) listens for the server's realtime event and merges each update into the marker with the same id.
+4. **Show the map** — Pass the markers and kinds to MapView with legend, cluster and a popup.
+
+```jsx A live delivery map
+import { useMemo, useState } from 'react'
+import { MapView, useList, useLiveMarkers } from '@msql-antd/framework-ui'
+
+const kinds = {
+  vehicle: { label: 'Vehicles', statuses: { moving: '#0f766e', idle: { color: '#b45309', icon: 'ClockCircleOutlined' }, offline: { color: '#9a9a94', icon: 'CloseOutlined' } } },
+  incident: { label: 'Incidents', shape: 'square', icon: 'WarningOutlined', statuses: { open: '#c2410c', critical: '#b42318' } },
+  depot: { label: 'Depots', shape: 'square', icon: 'HomeOutlined', color: '#1c1c1a' },
+}
+
+export default function LiveOperations() {
+  const { data } = useList({ resource: 'vans' })
+  const vans = useMemo(() => (data?.data ?? []).map((van) => ({
+    id: van.plate,
+    kind: 'vehicle',
+    status: van.status,
+    rotation: van.heading,
+    position: { lat: van.lat, lng: van.lng },
+    data: van,
+  })), [data])
+  const { markers } = useLiveMarkers('fleet.positions', { initial: vans })
+  const [selected, setSelected] = useState()
+
+  return (
+    <MapView
+      markers={markers}
+      kinds={kinds}
+      legend
+      cluster
+      selectedId={selected}
+      popup={(marker) => <VanCard van={marker.data} />}
+      behaviors={{ onMarkerClick: ({ marker }) => setSelected(marker.id) }}
+      style={{ height: 640 }}
+    />
+  )
+}
+```
+
+```js The server sends a position (any route or job)
+const { realtime } = require("@msql-antd/framework-server")
+
+realtime.emitToAll("fleet.positions", { id: "GT-1042-22", position: { lat: 6.6885, lng: -1.6244 }, rotation: 45, status: "moving" })
+realtime.emitToUsers([dispatcherId], "fleet.positions", [{ id: "GN-330-20", status: "offline" }, { id: "GW-2210-23", removed: true }])
+```
+
+| A marker field | What it does |
+| --- | --- |
+| id | Required; updates and clicks find the marker by it |
+| position | Required; { lat, lng } |
+| kind / status | Pick the look from kinds |
+| rotation | Heading in degrees (0 is north); with no icon the marker shows an arrow pointing that way |
+| icon | Overrides the kind's icon: an Ant Design icon name, an image address, or a React element |
+| label | A small tag under the marker (a plate number, a depot name) |
+| title | What screen readers announce; defaults to the label, then the kind's label |
+| color / shape / size | Override the kind's look for this marker |
+| data | Your record, untouched, for the popup and the click handler |
+
+:::note Clicks, clusters and the keyboard
+behaviors.onMarkerClick gets { marker, position, event, provider } with your own marker object, data included. A click on a cluster zooms to its markers and does not reach onMarkerClick. Markers are reachable with the keyboard: Tab to one and press Enter to open it.
+:::
+
+## Another map service
+
+Mapbox and Google are built in. registerMapProvider(name, { create }) adds another, such as Leaflet: create({ container, center, zoom, options }) returns a controller with setBehaviors, setCenter, setZoom, getZoom, setMarkers(markers, kinds), setRoute, clearRoute, fitBounds, reverseGeocode, resize, getInstance and destroy. listMapProviders() names the registered ones. Use it with provider="leaflet" or config.mapProvider.
 
 ## LocationPicker and DirectionsMap
 

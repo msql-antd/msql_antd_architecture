@@ -4,6 +4,8 @@ import mapboxgl, {
   reverseGeocode as requestMapboxReverseGeocode,
 } from "../../utils/mapbox";
 import { normalizePosition, normalizeTravelMode } from "./coordinates";
+import { glide, popupContent } from "./markers";
+import { createMarkerNode, createPopupNode } from "./markerNodes";
 
 const PROVIDER = "mapbox";
 const ROUTE_SOURCE = "use-map-route";
@@ -66,7 +68,7 @@ export const mapboxProvider = {
     await waitForLoad(map);
 
     let behaviors = {};
-    let markers = [];
+    let markers = new Map();
     let routeRequestId = 0;
 
     const onMapClick = (event) => {
@@ -78,9 +80,19 @@ export const mapboxProvider = {
     };
     map.on("click", onMapClick);
 
+    const onZoomEnd = () => behaviors.onZoomEnd?.({ zoom: map.getZoom(), provider: PROVIDER });
+    map.on("zoomend", onZoomEnd);
+
+    // Markers by id: an update moves, restyles or removes only what changed.
+    const removeMarker = (entry) => {
+      entry.stopGlide?.();
+      entry.instance.remove();
+      entry.node.destroy();
+      entry.popup?.node.destroy();
+    };
     const clearMarkers = () => {
-      markers.forEach(({ instance }) => instance.remove());
-      markers = [];
+      markers.forEach(removeMarker);
+      markers = new Map();
     };
 
     const clearRoute = () => {
@@ -107,43 +119,60 @@ export const mapboxProvider = {
         map.setZoom(nextZoom);
       },
 
-      setMarkers(definitions = []) {
-        clearMarkers();
-        markers = definitions.map((definition, index) => {
+      setMarkers(definitions = [], kinds = {}) {
+        const seen = new Set();
+        definitions.forEach((definition, index) => {
+          const id = String(definition.id ?? index);
           const position = normalizePosition(definition.position || definition);
-          const instance = new mapboxgl.Marker({
-            color: definition.color || "#5e6ad2",
-            draggable: Boolean(definition.draggable),
-          }).setLngLat([position.lng, position.lat]);
+          seen.add(id);
+          let entry = markers.get(id);
 
-          if (definition.popup || definition.title) {
-            instance.setPopup(
-              new mapboxgl.Popup({ offset: 25 }).setText(
-                definition.popup || definition.title,
-              ),
-            );
+          if (!entry) {
+            entry = { definition, position: null };
+            entry.node = createMarkerNode(definition, kinds, (event, current) => {
+              behaviors.onMarkerClick?.({ event, marker: current, position: entry.position, provider: PROVIDER });
+            });
+            entry.instance = new mapboxgl.Marker({ element: entry.node.element, anchor: "center" });
+            entry.instance.on("dragend", (event) => {
+              entry.position = normalizePosition(entry.instance.getLngLat());
+              behaviors.onMarkerDragEnd?.({ event, marker: entry.definition, position: entry.position, provider: PROVIDER });
+            });
+            entry.instance.setLngLat([position.lng, position.lat]).addTo(map);
+            entry.position = position;
+            markers.set(id, entry);
+          } else {
+            entry.node.update(definition, kinds);
+            entry.stopGlide?.();
+            entry.stopGlide = glide(entry.position, position, (step) => entry.instance.setLngLat([step.lng, step.lat]));
+            entry.position = position;
           }
 
-          instance.on("click", (event) => {
-            behaviors.onMarkerClick?.({
-              event,
-              marker: definition,
-              position: normalizePosition(instance.getLngLat()),
-              provider: PROVIDER,
-            });
-          });
-          instance.on("dragend", (event) => {
-            behaviors.onMarkerDragEnd?.({
-              event,
-              marker: definition,
-              position: normalizePosition(instance.getLngLat()),
-              provider: PROVIDER,
-            });
-          });
-          instance.addTo(map);
-
-          return { id: definition.id ?? index, instance };
+          entry.definition = definition;
+          entry.instance.setDraggable(Boolean(definition.draggable));
+          if (definition.popup && !entry.popup) {
+            const node = createPopupNode();
+            const popup = new mapboxgl.Popup({ offset: 24, maxWidth: "320px" }).setDOMContent(node.element);
+            popup.on("open", () => node.render(popupContent(entry.definition)));
+            entry.popup = { node, popup };
+            entry.instance.setPopup(popup);
+          } else if (!definition.popup && entry.popup) {
+            entry.instance.setPopup(null);
+            entry.popup.node.destroy();
+            entry.popup = null;
+          } else if (entry.popup?.popup.isOpen()) {
+            entry.popup.node.render(popupContent(definition));
+          }
         });
+
+        markers.forEach((entry, id) => {
+          if (seen.has(id)) return;
+          removeMarker(entry);
+          markers.delete(id);
+        });
+      },
+
+      getZoom() {
+        return map.getZoom();
       },
 
       async setRoute(request) {
@@ -225,6 +254,7 @@ export const mapboxProvider = {
         routeRequestId += 1;
         clearMarkers();
         map.off("click", onMapClick);
+        map.off("zoomend", onZoomEnd);
         map.remove();
       },
     };

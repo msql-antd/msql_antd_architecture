@@ -125,7 +125,9 @@ For most pages the RichTextEditor component is simpler than useTextEditor (see U
 | Hook | Pass | You get |
 | --- | --- | --- |
 | useSider(initConfig, liveConfig) | The sidebar's menu and layout settings | { collapsed, toggle, onCollapse, setCollapsed, setHeaderItems, layoutJSX }: the layout AppLayout is built from; see Layout and overlay hooks |
-| useMap({ provider, center, zoom, markers, route, behaviors, providerOptions }) | The same options as MapView | { containerRef, actions, status, isReady, error, provider }: put containerRef on your own element; MapView is this hook with a ready-made box |
+| useMap({ provider, center, zoom, markers, kinds, route, behaviors, providerOptions }) | The same options as MapView (without legend, cluster, popup and selectedId, which MapView adds) | { containerRef, actions, status, isReady, error, provider }: put containerRef on your own element; MapView is this hook with a ready-made box |
+| useLiveMarkers(event, { initial, key = "id" }) | A realtime event name, and the markers to start from (a memoized list) | { markers, upsert(update), remove(id) }. Each event payload is one marker or a list, merged into the marker with the same key; { id, removed: true } removes one. A new initial list starts again. See UI components › Live maps |
+| registerMapProvider(name, adapter) / listMapProviders() | A provider name and { create } | Adds a map service beside Mapbox and Google / the registered names. registerMapProvider returns a function that removes it |
 | useMasonry(variant = "basic", options) | A masonry grid variant | { items, loading, error, selectedItem, layout, setItems, … }; see Charts, calendars, and masonry |
 | useDraggable() | — | { drag, draggableTitleProps }: wrap a modal with modalRender={drag} and put draggableTitleProps on a div in its title, so people can drag it by the title |
 | useScrollToTop() | — | Nothing: every new page opens at the top. Call it once in a layout |

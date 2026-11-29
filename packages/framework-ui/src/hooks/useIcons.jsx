@@ -120,7 +120,7 @@ import {
 // This is just object property assignment -- no React.createElement calls
 // happen here, so unused icons cost nothing at runtime, only at import time
 // (and even that is stripped by tree-shaking for icons you never reference).
-const ICON_MAP = {
+export const ICON_MAP = {
     // Navigation / layout
     DashboardOutlined,
     AppstoreOutlined,
