@@ -83,6 +83,19 @@ export function fieldRules(field, values = {}) {
     if (config.min !== undefined) rules.push(rule((value) => Number(value) >= config.min, `${label} must be at least ${config.min}`));
     if (config.max !== undefined) rules.push(rule((value) => Number(value) <= config.max, `${label} must be at most ${config.max}`));
   }
+  if (MULTI_VALUE_TYPES.has(field.type)) {
+    // An option marked exclusive (such as ALL) stands alone.
+    const exclusive = (config.options ?? []).filter((option) => option.exclusive).map((option) => String(option.value));
+    rules.push({
+      validator: (_, value) => {
+        const values = utils.toList(value);
+        const alone = values.find((item) => exclusive.includes(String(item)));
+        return alone && values.length > 1
+          ? Promise.reject(new Error(`${label}: ${alone} can't be combined with other options`))
+          : Promise.resolve();
+      },
+    });
+  }
   for (const item of config.rules ?? []) {
     if (item.rule === "pattern") {
       const pattern = new RegExp(item.value);

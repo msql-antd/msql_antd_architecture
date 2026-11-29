@@ -29,7 +29,7 @@ Role  --holds-->  Permission  --unlocks-->  Endpoint (method + path)
 Finance           approve:invoices          POST /api/v1/invoices/:id/approve
 ```
 
-The full rules (one row per method, :id, a trailing *, ALL) are in Identity and access › How an API request is allowed.
+The full rules (the methods a row holds, :id, a trailing *, ALL) are in Identity and access › How an API request is allowed.
 
 ## Before you begin
 
@@ -57,7 +57,7 @@ module.exports = class InvoiceRoute {
 
 ## Steps
 
-1. **Register the endpoint** — Open Resources › Resource catalogue › Add resource and fill in the fields below, then save. One row is one method on one path: a route with GET and DELETE needs two rows.
+1. **Register the endpoint** — Open Resources › Resource catalogue › Add resource and fill in the fields below, then save. One row is one path with the methods it allows: tick GET and DELETE together when the same permission should allow both.
 2. **Create the permission** — Open Permissions › Add permission and create approve:invoices. Skip this when it already exists (for example from a custom action in Grant table access).
 3. **Link them** — Open Resources › Policy links › Link resource. Choose the permission approve:invoices and the resource approve:invoices:by_id, then save.
 4. **Give the permission to a role** — Open Roles, choose Configure access on the role (Finance). On the Capabilities tab, find the Invoices row and tick Approve in the Other actions column, then press Save role policy. (Permissions › Role assignments › Assign permission does the same, one assignment at a time.)
@@ -68,7 +68,7 @@ module.exports = class InvoiceRoute {
 | Resource Name | approve:invoices:by_id (unique; action:table:what is a good habit) |
 | Type | API_ENDPOINT |
 | Path | /api/v1/invoices/:id/approve (:id matches any value) |
-| HTTP Method | POST |
+| HTTP Method | POST (pick several when the route answers to more than one) |
 | Public Access | No |
 | Show in navigation | Hide |
 
@@ -92,7 +92,7 @@ import { Can, apiClient } from '@msql-antd/framework-ui'
 | --- | --- | --- |
 | 403 for everyone except SuperAdmin and dev | One link of the chain is missing | Check all three: the endpoint row (Resource catalogue), the policy link (Policy links), and the permission on the role (Roles › Configure access › Capabilities) |
 | 403 with the right role | The endpoint's method or path does not match the request | Compare Path and HTTP Method with the request exactly; use :id for values, not the value itself |
-| 403 on GET but not POST (or the reverse) | One row covers one method | Add a row for the other method, or set HTTP Method to ALL when every method may be allowed together |
+| 403 on GET but not POST (or the reverse) | The row does not hold that method | Add the method to the row's HTTP Method, or add a separate row linked to another permission when only some roles may use it |
 | 403 "No resources available" (ERR_NO_RESOURCES) | The user has no role at all | Give the user a role under Users |
 | 403 although everything is linked | An ABAC policy refused it (deniedBy in the error details) | Check the project's policies in createServer({ policies }) |
 | 404 instead of 403 | The route is not registered in createServer({ routes }), or its path differs | Check server/index.js and the path in the route class |

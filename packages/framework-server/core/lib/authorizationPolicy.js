@@ -21,10 +21,14 @@ function matchesResourcePath(pattern, requestedPath) {
   });
 }
 
+// A resource holds one method or several ("GET,PUT,DELETE"); ALL or * allows every method.
 function matchesHttpMethod(configuredMethod, requestedMethod) {
-  const configured = String(configuredMethod ?? "").toUpperCase();
   const requested = String(requestedMethod ?? "").toUpperCase();
-  return configured === requested || configured === "*" || configured === "ALL";
+  return String(configuredMethod ?? "")
+    .toUpperCase()
+    .split(",")
+    .map((method) => method.trim())
+    .some((method) => method === requested || method === "*" || method === "ALL");
 }
 
 function canAccessResource(resource, requestedMethod, requestedPath) {

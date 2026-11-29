@@ -57,6 +57,15 @@ describe("table access", () => {
     expect(plan.totals).toEqual({ newPermissions: 2, newEndpoints: 2, newLinks: 2, unchanged: 1 });
   });
 
+  test("a resource with several methods is never reused for one action, so read access stays read-only", async () => {
+    const db = fakeDatabase({
+      resources: [{ resource: "Invoice by id", resource_path: "/api/invoices/:id", http_method: "GET,PUT,DELETE" }],
+    });
+    const plan = await planTableAccess({ tables: ["invoices"], actions: ["read"], customActions: [] }, db.select);
+    const byId = plan.tables[0].permissions[0].links.find((link) => link.path === "/api/invoices/:id");
+    expect(byId).toMatchObject({ method: "GET", resource: "read:invoices:by_id", createEndpoint: true });
+  });
+
   test("applying inserts only what is missing, and a second plan finds nothing to do", async () => {
     const db = fakeDatabase();
     const grant = { tables: ["volunteer"], actions: ["read", "delete"], customActions: ["approve"] };

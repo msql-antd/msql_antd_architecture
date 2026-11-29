@@ -88,16 +88,17 @@ On every request after sign-in the server takes the user's roles, collects the p
 | A unique name | Resource Name, e.g. approve:invoices:by_id |
 | Its kind | Type: API_ENDPOINT (BROWSER_ROUTE is a page, not an endpoint) |
 | The address | Path, e.g. /api/v1/invoices/:id/approve |
-| The method | HTTP Method: GET, POST, PUT, PATCH, DELETE, or ALL |
+| The method | HTTP Method: one or several of GET, POST, PUT, PATCH, DELETE, or ALL on its own |
 
 | Matching rule | Example |
 | --- | --- |
-| The method must be the same, unless the row says ALL (or *) | A GET row does not allow DELETE on the same path |
+| The request's method must be one the row holds, unless the row says ALL (or *) | A GET, PUT row allows PUT but not DELETE on the same path |
 | A part starting with : matches any value in that position | /api/v1/invoices/:id/approve matches /api/v1/invoices/7/approve |
 | A trailing * matches that path and everything below it | /api/v1/reports/* matches /api/v1/reports/2026/q1 |
 | Every other part must match exactly; a trailing slash is ignored | /api/v1/invoices does not match /api/v1/invoice |
 
-- One row is one method on one path. The same path with GET and DELETE is two rows, so one role can read while another can delete. ALL covers every method with one row, but then they cannot be told apart.
+- One row is one path with the methods it allows. Pick several methods on one row when they always go together (a route that answers GET, PUT and DELETE); keep separate rows when different permissions need different methods, so one role can read while another can delete. ALL covers every method and cannot be combined with others.
+- A row is shared by every permission linked to it, so narrowing its methods narrows them for every role holding those permissions. To restrict one role, give it a different permission linked to a row with fewer methods; to restrict one person, use a Deny override on Users › Manage user.
 - Create an endpoint once and link it as often as you need: one permission can unlock several endpoints (read:invoices unlocks list, table, filters, query and by id), and one endpoint can be linked to several permissions.
 - A permission with no linked endpoints lets nothing through on the server (it still works for page checks with Can and useCan). An endpoint no permission unlocks is refused for everyone but SuperAdmin and dev.
 

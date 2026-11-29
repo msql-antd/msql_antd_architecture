@@ -33,6 +33,15 @@ describe("authorization policy", () => {
     expect(matchesHttpMethod("ALL", "DELETE")).toBe(true);
   });
 
+  test("a resource with several methods allows exactly those", () => {
+    expect(matchesHttpMethod("GET,PUT,DELETE", "PUT")).toBe(true);
+    expect(matchesHttpMethod("GET,PUT,DELETE", "delete")).toBe(true);
+    expect(matchesHttpMethod("GET,PUT,DELETE", "POST")).toBe(false);
+    expect(matchesHttpMethod("GET, PUT", "PUT")).toBe(true);
+    expect(matchesHttpMethod(null, "GET")).toBe(false);
+    expect(matchesHttpMethod("", "GET")).toBe(false);
+  });
+
   test("requires both route and method", () => {
     const resource = {
       resource_path: "/access/assign/roles",

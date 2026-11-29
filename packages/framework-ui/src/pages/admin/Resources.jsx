@@ -16,6 +16,7 @@ import useIcons from '../../hooks/useIcons';
 import useRecordForm from '../../hooks/useRecordForm';
 import useTableApi from '../../hooks/useTableApi';
 import { AdminEntity, AdminSectionHeader } from './AdminWorkspace';
+import utils from '../../utils/function_utils';
 import './AdminWorkspace.css';
 
 const { Text } = Typography;
@@ -62,9 +63,10 @@ function ResourcesList() {
             title: 'Method',
             dataIndex: 'http_method',
             key: 'http_method',
-            width: 100,
-            render: (value) => value
-                ? <Tag color={METHOD_COLORS[value] || 'default'}>{value}</Tag>
+            width: 160,
+            // One method or several ("GET,PUT,DELETE"), a tag each.
+            render: (value) => utils.toList(value).length
+                ? <span className="flex flex-wrap gap-1">{utils.toList(value).map((method) => <Tag key={method} className="!m-0" color={METHOD_COLORS[method] || 'default'}>{method}</Tag>)}</span>
                 : <span className="admin-muted">—</span>,
         },
         {

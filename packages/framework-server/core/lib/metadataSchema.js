@@ -118,8 +118,14 @@ function valueSchema(field) {
     return text.refine((value) => optionValues.includes(value), `${label} must be one of the listed options`);
   }
   if (MULTI_CHOICE_TYPES.has(type)) {
+    // An option marked exclusive (such as ALL) stands alone.
+    const exclusive = (field.config?.options ?? []).filter((option) => option.exclusive).map((option) => String(option.value));
     return list
       .refine((values) => values.every((value) => optionValues.includes(value)), `${label} must use the listed options`)
+      .superRefine((values, context) => {
+        const alone = values.find((value) => exclusive.includes(value));
+        if (alone && values.length > 1) context.addIssue({ code: "custom", message: `${label}: ${alone} can't be combined with other options` });
+      })
       .transform((values) => values.join(","));
   }
   if (type === "multiLookup") {

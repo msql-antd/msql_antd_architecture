@@ -63,6 +63,24 @@ describe("server-side metadata checks", () => {
     expect(record).toEqual({ name: "Standard VAT", code: "VAT", rate: 15, kind: "VAT", contact: "tax@example.com", owner_role: "Auditor" });
   });
 
+  test("a multi-select keeps several options as one comma list; an exclusive option stands alone", async () => {
+    const methods = [
+      field("id", "primaryKey"),
+      field("http_method", "multiSelect", {
+        label: "HTTP Method",
+        required: 1,
+        config: { options: ["GET", "PUT", "DELETE"].map((value) => ({ value, label: value })).concat({ value: "ALL", label: "ALL (every method)", exclusive: true }) },
+      }),
+    ];
+    mockMetadata({ fields: methods });
+    expect(await validateRecordAgainstMetadata("admin_resources", { http_method: ["GET", "PUT", "DELETE"] }))
+      .toEqual({ record: { http_method: "GET,PUT,DELETE" }, errors: {} });
+    expect((await validateRecordAgainstMetadata("admin_resources", { http_method: "ALL" })).record).toEqual({ http_method: "ALL" });
+
+    const mixed = await validateRecordAgainstMetadata("admin_resources", { http_method: ["GET", "ALL"] });
+    expect(mixed.errors).toEqual({ http_method: "HTTP Method: ALL can't be combined with other options" });
+  });
+
   test("each broken rule comes back as a message for its field", async () => {
     mockMetadata();
     const { errors } = await validateRecordAgainstMetadata("taxes", {
