@@ -38,7 +38,7 @@ export function legendStatuses(kind) {
 }
 
 // Web-mercator pixels at a zoom level: the grid map tiles use.
-function worldPixels({ lat, lng }, zoom) {
+export function worldPixels({ lat, lng }, zoom) {
   const scale = 256 * 2 ** zoom;
   const sin = Math.min(Math.max(Math.sin((lat * Math.PI) / 180), -0.9999), 0.9999);
   return {

@@ -32,6 +32,7 @@ import HookLab from './HookLab';
 import FlowDiagram from './FlowDiagram';
 import RequestLifecycle from './RequestLifecycle';
 import RequestWalkthrough from './RequestWalkthrough';
+import LiveMapDemo from './LiveMapDemo';
 import ArchitectureSimulator from './architecture-simulator/ArchitectureSimulator';
 import './Documentation.css';
 import utils from '../../utils/function_utils';
@@ -190,6 +191,7 @@ function DocumentationBlock({ block, index }) {
   if (block.type === 'code') return <CodeBlock block={block} />;
   if (block.type === 'hook-lab') return <HookLab />;
   if (block.type === 'request-walkthrough') return <RequestWalkthrough headingId={headingId} title={block.title} />;
+  if (block.type === 'live-map-demo') return <LiveMapDemo headingId={headingId} title={block.title} />;
   if (block.type === 'architecture-simulator') {
     return <ArchitectureSimulator headingId={headingId} title={block.title} />;
   }

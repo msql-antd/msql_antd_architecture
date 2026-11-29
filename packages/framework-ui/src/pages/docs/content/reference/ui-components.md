@@ -196,11 +196,11 @@ Without uploadImage, a photo is stored inside the HTML as text, which can be sev
 
 ## MapView
 
-Needs the map key in <FrameworkApp config>: mapboxAccessToken for Mapbox, googleMapsApiKey (and optionally googleMapId) for Google.
+Needs the map key in <FrameworkApp config>: mapboxAccessToken for Mapbox, googleMapsApiKey (and optionally googleMapId) for Google. The preview provider needs none.
 
 | Prop | Default | What it does |
 | --- | --- | --- |
-| provider | config.mapProvider, then "mapbox" | "mapbox" or "google" |
+| provider | config.mapProvider, then "mapbox" | "mapbox", "google", or "preview" (no tiles and no key: the real markers, legend, clusters and popups on a plain ground, for docs, tests and building a page before you have a key) |
 | center | Ghana (7.9465, -1.0232) | { lat, lng } |
 | zoom | 6 | Zoom level |
 | markers | [] | [{ id, position: { lat, lng }, kind, status, rotation, icon, label, title, color, popup, draggable, data }]. Only id and position are needed; a marker without a kind is a small dot in color |
@@ -235,7 +235,11 @@ const map = useRef(null)
 
 ## Live maps
 
-Vehicles, incidents and depots on one map, kept current as the server reports positions: like a delivery or ride-hailing operations screen.
+::live-map-demo
+
+Vehicles, incidents and depots on one map, kept current as the server reports positions: like a delivery or ride-hailing operations screen. The demo above runs on the preview provider, so it needs no map key.
+
+## Build a live map
 
 1. **Describe the kinds** — Give each kind of marker its label, shape (circle or square), an icon (an Ant Design icon name such as WarningOutlined, an image address, or a React element) and its colours. statuses maps a marker's status to a colour, or to { color, label, icon }.
 2. **Start from your records** — Load them as usual (useList) and turn each into a marker: id, position, kind, status, and anything else in data.
@@ -305,7 +309,7 @@ behaviors.onMarkerClick gets { marker, position, event, provider } with your own
 
 ## Another map service
 
-Mapbox and Google are built in. registerMapProvider(name, { create }) adds another, such as Leaflet: create({ container, center, zoom, options }) returns a controller with setBehaviors, setCenter, setZoom, getZoom, setMarkers(markers, kinds), setRoute, clearRoute, fitBounds, reverseGeocode, resize, getInstance and destroy. listMapProviders() names the registered ones. Use it with provider="leaflet" or config.mapProvider.
+Mapbox, Google and preview are built in. registerMapProvider(name, { create }) adds another, such as Leaflet: create({ container, center, zoom, options }) returns a controller with setBehaviors, setCenter, setZoom, getZoom, setMarkers(markers, kinds), setRoute, clearRoute, fitBounds, reverseGeocode, resize, getInstance and destroy. listMapProviders() names the registered ones. Use it with provider="leaflet" or config.mapProvider.
 
 ## LocationPicker and DirectionsMap
 

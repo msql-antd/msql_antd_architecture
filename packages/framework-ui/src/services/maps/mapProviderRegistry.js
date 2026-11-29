@@ -1,9 +1,11 @@
 import { googleMapsProvider } from "./googleMapsProvider";
 import { mapboxProvider } from "./mapboxProvider";
+import { previewProvider } from "./previewProvider";
 
 const providers = new Map([
   [googleMapsProvider.name, googleMapsProvider],
   [mapboxProvider.name, mapboxProvider],
+  [previewProvider.name, previewProvider],
 ]);
 
 const validateProvider = (provider) => {

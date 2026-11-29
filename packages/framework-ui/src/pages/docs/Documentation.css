@@ -1657,3 +1657,45 @@ kbd {
     transform: none;
   }
 }
+
+.docs-live-map {
+  margin-top: 28px;
+}
+.docs-live-map__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+.docs-live-map__switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--docs-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.docs-live-map__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.docs-live-map__map {
+  border: 1px solid var(--docs-rule);
+  border-radius: 12px;
+}
+.docs-live-map__feed,
+.docs-live-map__note {
+  margin: 8px 0 0;
+  color: var(--docs-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.docs-live-map__note {
+  font-size: 12px;
+}
+.docs-live-map + .docs-prose {
+  margin-top: 20px;
+}

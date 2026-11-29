@@ -17,10 +17,10 @@
 //                                 note Text
 //   :::note|warning|danger Title … :::   callout
 //   ```lang Title … ```         code
-//   ::hook-lab, ::architecture-simulator, ::request-walkthrough   embedded demos
+//   ::hook-lab, ::architecture-simulator, ::request-walkthrough, ::live-map-demo   embedded demos
 //   anything else               a paragraph (consecutive lines joined)
 
-const EMBEDS = new Set(['hook-lab', 'architecture-simulator', 'request-walkthrough']);
+const EMBEDS = new Set(['hook-lab', 'architecture-simulator', 'request-walkthrough', 'live-map-demo']);
 const STEP = /^\d+\.\s+\*\*(.+?)\*\*\s+—\s+(.*)$/;
 
 const splitRow = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|'));
