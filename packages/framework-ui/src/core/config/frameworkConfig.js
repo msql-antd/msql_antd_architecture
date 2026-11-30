@@ -8,6 +8,10 @@ export const frameworkConfig = {
   mapboxAccessToken: "",
   googleMapsApiKey: "",
   googleMapId: "",
+  // OpenStreetMap ("osm"): empty uses the public OpenStreetMap services.
+  osmTileUrl: "",
+  osmRoutingUrl: "",
+  osmGeocodingUrl: "",
 };
 
 export function configureFramework(options = {}) {

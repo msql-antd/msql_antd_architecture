@@ -32,9 +32,10 @@ How public and admin pages behave, and why an /admin page needs a BROWSER_ROUTE 
 | apiUrl | the page's own address | apiClient, the data provider, the access-change stream |
 | socketUrl | apiUrl | Socket.IO |
 | googleClientId | — | Google sign-in |
-| mapProvider | "mapbox" | MapView, LocationPicker and DirectionsMap, unless you pass their provider prop |
+| mapProvider | "mapbox" | MapView, LocationPicker and DirectionsMap, unless you pass their provider prop: "mapbox", "google", "osm" or "preview" |
 | mapboxAccessToken | — | Mapbox maps, routes, addresses |
 | googleMapsApiKey / googleMapId | — / "DEMO_MAP_ID" | Google Maps |
+| osmTileUrl / osmRoutingUrl / osmGeocodingUrl | the public OpenStreetMap servers | OpenStreetMap maps (provider "osm"): tiles, routes and addresses; see UI components › OpenStreetMap without a key |
 
 FrameworkApp applies config before anything renders. Code that runs outside React before the app (a script that calls the API at start) calls configureFramework(config) itself; frameworkConfig is the current value. Unknown keys and undefined values are ignored.
 

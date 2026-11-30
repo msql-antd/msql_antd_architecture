@@ -1,6 +1,7 @@
 import 'antd/dist/antd.css';
 import 'antd-distinct-system-css/index.css';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import './styles.css';
 
 export { default as FrameworkApp } from './FrameworkApp.jsx';

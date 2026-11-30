@@ -25,7 +25,7 @@ Components are ordinary React components: pass props to control what they show, 
 | ListField, ListCell, LookupSelect, UploadField, IconSelect | The field controls metadata forms use, usable on their own |
 | CustomTable | An antd table with search, refresh and row selection, driven by useTableApi |
 | RichTextEditor | Formatted text (TipTap) with images and links |
-| MapView, LocationPicker, DirectionsMap | Maps with Mapbox or Google |
+| MapView, LocationPicker, DirectionsMap | Maps with Mapbox, Google or OpenStreetMap (no key), live markers and routes |
 | Can, PageLink | Showing things only to people who may use them |
 | AppLayout, ThemeToggle, AppLoading, PageLoading, NotFound404 | The shell and its states |
 
@@ -196,11 +196,11 @@ Without uploadImage, a photo is stored inside the HTML as text, which can be sev
 
 ## MapView
 
-Needs the map key in <FrameworkApp config>: mapboxAccessToken for Mapbox, googleMapsApiKey (and optionally googleMapId) for Google. The preview provider needs none.
+Needs the map key in <FrameworkApp config>: mapboxAccessToken for Mapbox, googleMapsApiKey (and optionally googleMapId) for Google. OpenStreetMap ("osm") and preview need none.
 
 | Prop | Default | What it does |
 | --- | --- | --- |
-| provider | config.mapProvider, then "mapbox" | "mapbox", "google", or "preview" (no tiles and no key: the real markers, legend, clusters and popups on a plain ground, for docs, tests and building a page before you have a key) |
+| provider | config.mapProvider, then "mapbox" | "mapbox", "google", "osm" (OpenStreetMap roads, no key; see below) or "preview" (no tiles and no network: the real markers, legend, clusters and popups on a plain ground, for tests and offline work) |
 | center | Ghana (7.9465, -1.0232) | { lat, lng } |
 | zoom | 6 | Zoom level |
 | markers | [] | [{ id, position: { lat, lng }, kind, status, rotation, icon, label, title, color, popup, draggable, data }]. Only id and position are needed; a marker without a kind is a small dot in color |
@@ -307,9 +307,25 @@ realtime.emitToUsers([dispatcherId], "fleet.positions", [{ id: "GN-330-20", stat
 behaviors.onMarkerClick gets { marker, position, event, provider } with your own marker object, data included. A click on a cluster zooms to its markers and does not reach onMarkerClick. Markers are reachable with the keyboard: Tab to one and press Enter to open it.
 :::
 
+## OpenStreetMap without a key
+
+provider="osm" (or config.mapProvider "osm") shows OpenStreetMap roads drawn by MapLibre GL, with no account and no key. Markers, popups, the legend, clusters and live updates work exactly as on Mapbox and Google. Routes come from an OSRM server and addresses (reverseGeocode, LocationPicker) from Nominatim.
+
+| Config key | Default | What it is |
+| --- | --- | --- |
+| osmTileUrl | https://tile.openstreetmap.org/{z}/{x}/{y}.png | Where the road tiles come from |
+| osmRoutingUrl | https://router.project-osrm.org | The OSRM server for routes (the public one drives only) |
+| osmGeocodingUrl | https://nominatim.openstreetmap.org | The Nominatim server for addresses |
+
+:::warning The public servers are for light use
+The default addresses are OpenStreetMap's own free servers. Their rules ask for light use: no bulk downloads, no heavy traffic, and Nominatim at most one request a second. For a busy production app, point the three keys at a tile and routing host you run or pay for (MapTiler, Stadia Maps, Thunderforest, or your own OSRM). The "© OpenStreetMap contributors" credit on the map must stay.
+:::
+
+providerOptions takes the same settings for one map: { tileUrl, routingUrl, geocodingUrl, attribution, style, mapOptions }. style replaces the road tiles with any MapLibre style, such as a vector style from your tile host.
+
 ## Another map service
 
-Mapbox, Google and preview are built in. registerMapProvider(name, { create }) adds another, such as Leaflet: create({ container, center, zoom, options }) returns a controller with setBehaviors, setCenter, setZoom, getZoom, setMarkers(markers, kinds), setRoute, clearRoute, fitBounds, reverseGeocode, resize, getInstance and destroy. listMapProviders() names the registered ones. Use it with provider="leaflet" or config.mapProvider.
+Mapbox, Google, OpenStreetMap and preview are built in. registerMapProvider(name, { create }) adds another, such as Leaflet: create({ container, center, zoom, options }) returns a controller with setBehaviors, setCenter, setZoom, getZoom, setMarkers(markers, kinds), setRoute, clearRoute, fitBounds, reverseGeocode, resize, getInstance and destroy. listMapProviders() names the registered ones. Use it with provider="leaflet" or config.mapProvider.
 
 ## LocationPicker and DirectionsMap
 

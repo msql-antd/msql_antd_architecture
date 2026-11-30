@@ -22,8 +22,8 @@ afterEach(() => {
 });
 
 describe('preview provider', () => {
-  it('is registered next to Mapbox and Google', () => {
-    expect(listMapProviders()).toEqual(expect.arrayContaining(['mapbox', 'google', 'preview']));
+  it('is registered next to Mapbox, Google and OpenStreetMap', () => {
+    expect(listMapProviders()).toEqual(expect.arrayContaining(['mapbox', 'google', 'osm', 'preview']));
   });
 
   it('places markers, keeps the same element when one moves, and removes missing ids', async () => {
@@ -65,8 +65,10 @@ describe('preview provider', () => {
 });
 
 describe('the live map demo in the docs', () => {
-  it('runs on the preview map with the legend and its controls, and Mapbox and Google wait for a key', async () => {
+  it('opens on OpenStreetMap, runs on the preview map with the legend and its controls, and Mapbox and Google wait for a key', async () => {
     render(<LiveMapDemo headingId="demo" />);
+    expect(screen.getByRole('radio', { name: 'OpenStreetMap' }).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Preview' }));
     expect(await screen.findByRole('checkbox', { name: /Vehicles/ })).toBeTruthy();
     expect(screen.getByText('Preview map · no tiles')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Mapbox' }).disabled).toBe(true);

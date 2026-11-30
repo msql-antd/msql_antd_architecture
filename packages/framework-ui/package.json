@@ -50,6 +50,7 @@
     "jspdf": "^4.2.0",
     "localforage": "^1.10.0",
     "mapbox-gl": "^3.28.1",
+    "maplibre-gl": "^6.18.0",
     "qs": "^6.15.0",
     "react-countup": "^6.5.3",
     "react-draggable": "^4.5.0",

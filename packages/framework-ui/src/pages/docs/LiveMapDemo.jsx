@@ -69,7 +69,7 @@ function nextUpdates(markers, tick) {
     if (van.status !== 'moving') return { id: van.id };
     let rotation = van.rotation ?? 0;
     const away = { lat: van.position.lat - CENTER.lat, lng: van.position.lng - CENTER.lng };
-    if (Math.hypot(away.lat, away.lng) > 0.02) rotation = (Math.atan2(-away.lng, -away.lat) * 180) / Math.PI;
+    if (Math.hypot(away.lat, away.lng) > 0.011) rotation = (Math.atan2(-away.lng, -away.lat) * 180) / Math.PI;
     else if ((tick + index) % 4 === 0) rotation += index % 2 ? 35 : -35;
     const radians = (rotation * Math.PI) / 180;
     const step = 0.0011;
@@ -89,7 +89,7 @@ export default function LiveMapDemo({ headingId, title }) {
   const [cluster, setCluster] = useState(true);
   const [selected, setSelected] = useState('GT-1042-22');
   const [feed, setFeed] = useState([]);
-  const [provider, setProvider] = useState('preview');
+  const [provider, setProvider] = useState('osm');
   const tick = useRef(0);
   const markersRef = useRef(markers);
 
@@ -115,6 +115,7 @@ export default function LiveMapDemo({ headingId, title }) {
   };
 
   const providers = useMemo(() => [
+    { value: 'osm', label: 'OpenStreetMap' },
     { value: 'preview', label: 'Preview' },
     { value: 'mapbox', label: 'Mapbox', disabled: !frameworkConfig.mapboxAccessToken },
     { value: 'google', label: 'Google', disabled: !frameworkConfig.googleMapsApiKey },
@@ -152,9 +153,13 @@ export default function LiveMapDemo({ headingId, title }) {
       <p className="docs-live-map__feed" aria-live="polite">
         {feed.length ? feed.join(' · ') : 'Vans move every 1.5 s. Click a marker for its popup, untick a kind in the legend, or zoom out to see vans grouped.'}
       </p>
-      {provider === 'preview' && (
-        <p className="docs-live-map__note">Preview draws the real markers, legend, clusters and popups on a plain ground. Add config.mapboxAccessToken or config.googleMapsApiKey to try the same map on real tiles.</p>
-      )}
+      <p className="docs-live-map__note">
+        {provider === 'preview'
+          ? 'Preview draws the real markers, legend, clusters and popups on a plain ground, with no network at all.'
+          : provider === 'osm'
+            ? 'OpenStreetMap needs no key. Mapbox and Google light up when config.mapboxAccessToken or config.googleMapsApiKey is set.'
+            : 'The same markers on this provider’s own tiles.'}
+      </p>
     </section>
   );
 }

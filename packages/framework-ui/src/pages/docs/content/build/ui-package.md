@@ -103,7 +103,7 @@ The sidebar is not a prop: it comes from the BROWSER_ROUTE rows in admin_resourc
 | apiUrl | VITE_API_URL | apiClient, the data provider and the live access-change stream |
 | socketUrl | VITE_SOCKET_URL | Socket.IO. Empty: the same address as apiUrl |
 | googleClientId | VITE_GOOGLE_CLIENT_ID | Google sign-in |
-| mapProvider | VITE_MAP_PROVIDER | mapbox (default) or google |
+| mapProvider | VITE_MAP_PROVIDER | mapbox (default), google, osm (OpenStreetMap, no key) or preview |
 | mapboxAccessToken | VITE_MAPBOX_ACCESS_TOKEN | Mapbox maps, routes and reverse geocoding |
 | googleMapsApiKey / googleMapId | VITE_GOOGLE_MAPS_API_KEY / VITE_GOOGLE_MAP_ID | Google Maps |
 

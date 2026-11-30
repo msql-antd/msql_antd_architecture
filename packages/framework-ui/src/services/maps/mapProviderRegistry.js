@@ -1,10 +1,12 @@
 import { googleMapsProvider } from "./googleMapsProvider";
 import { mapboxProvider } from "./mapboxProvider";
+import { osmProvider } from "./osmProvider";
 import { previewProvider } from "./previewProvider";
 
 const providers = new Map([
   [googleMapsProvider.name, googleMapsProvider],
   [mapboxProvider.name, mapboxProvider],
+  [osmProvider.name, osmProvider],
   [previewProvider.name, previewProvider],
 ]);
 
