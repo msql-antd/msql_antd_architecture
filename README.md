@@ -4,6 +4,18 @@ MySql ORM Framework is a metadata-driven administrative platform built with Reac
 
 The complete public product documentation is available at `/docs` when the UI is running. It covers the architecture, server, UI, authentication, authorization, metadata-driven forms, tables, operations, extension playbooks, API families, repository structure, and troubleshooting.
 
+Latest release: **0.2.2** (see [CHANGELOG.md](CHANGELOG.md)). After upgrading a project, run `npm run migrate`.
+
+## What it gives you
+
+- **Sign-in and access**: password, one-time code and Google sign-in; roles, permissions and endpoint resources (one resource can allow several HTTP methods), user exceptions, deny-only ABAC policies, and access changes pushed to open browsers.
+- **Pages and navigation**: your pages inside `/admin` or other signed-in areas (`areas={{ finance: routes }}` serves `/finance/…`), a sidebar built from each role's pages, public pages, and short page paths (`invoices` means `/admin/invoices`).
+- **Data**: generic CRUD routes for every described table, a query builder, metadata-driven forms and tables (sections, steps, lookups, repeating rows, uploads, row selection and bulk delete), and a data-model builder.
+- **Grant table access**: give a role read, create, update, delete or custom actions on a table in one step, endpoints included.
+- **Appearance**: theme, colours, fonts, layout and brand in Settings › Appearance (tabs), and a sign-in page with three layouts (Centered, Split, Cover) set from the same place.
+- **Maps**: `MapView`, `LocationPicker` and `DirectionsMap` on Mapbox, Google or OpenStreetMap (no key), with live markers (kinds, statuses, heading, legend, clusters, popups) kept current by realtime events.
+- **Operations**: structured logs, database backups with a schedule, system settings, migrations, and in-app documentation at `/docs` with task guides, a package reference and live demos.
+
 ## Architecture at a glance
 
 ```text
@@ -46,7 +58,7 @@ Important server locations:
 - `packages/framework-server/core/model` — schema discovery, parameterized query execution, search, filters, sorting, and pagination.
 - `packages/framework-server/route` — authentication, generic CRUD, ACL, logs, backup, and UI-settings endpoints.
 - `packages/framework-server/resources/migrations` — ordered database changes.
-- `packages/framework-server/tests` — authorization and lookup-registry regression tests.
+- `packages/framework-server/tests` — authorization, metadata, query, upload, sign-in and settings tests.
 
 Important UI locations:
 
@@ -101,7 +113,15 @@ Create `ui/.env`:
 
 ```env
 VITE_API_URL=http://localhost:3000
+
+# Maps (optional): osm needs no key; mapbox and google need theirs.
+VITE_MAP_PROVIDER=osm
+VITE_MAPBOX_ACCESS_TOKEN=
+VITE_GOOGLE_MAPS_API_KEY=
+VITE_GOOGLE_MAP_ID=
 ```
+
+OpenStreetMap uses the public OpenStreetMap servers by default, which are meant for light use; a busy production app points `osmTileUrl`, `osmRoutingUrl` and `osmGeocodingUrl` (FrameworkApp config) at its own or a paid host.
 
 ## Start a new project
 
@@ -138,11 +158,11 @@ Open:
 All three packages share one version. Raise `version` in `packages/framework-server`, `packages/framework-ui` and `packages/create` (the starter's template dependencies follow its version) and in the two example apps' dependencies, add the release notes to [CHANGELOG.md](CHANGELOG.md), commit, then tag:
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.2
+git push origin v0.2.2
 ```
 
-The `Release packages` workflow (`.github/workflows/release.yml`) checks the tag matches every version, runs the tests and publishes to GitHub Packages. A new framework migration or a changed option means a new minor version (0.x) with release notes. `npm run release` does the same from your machine if your token has `write:packages`.
+The `Release packages` workflow (`.github/workflows/release.yml`) checks the tag matches every version, runs the tests and publishes to GitHub Packages. It runs on a 2-core runner, so run `npm test` locally first; if the run fails, nothing is published and the fixed commit can be released under the same (unpublished) tag. A new framework migration or a changed option means a new minor version (0.x) with release notes. `npm run release` does the same from your machine if your token has `write:packages`.
 
 ## Database changes
 
@@ -168,7 +188,7 @@ Before release, smoke-test password login, OTP login if enabled, token refresh, 
 
 ### Authentication and authorization
 
-Authentication establishes identity. Authorization separately maps roles to permissions and permissions to API/browser resources. SuperAdmin and `dev` are privileged system roles. All other roles need explicit permission/resource mappings. UI visibility is never a substitute for server authorization.
+Authentication establishes identity. Authorization separately maps roles to permissions and permissions to API/browser resources. SuperAdmin and `dev` are privileged system roles. All other roles need explicit permission/resource mappings. An endpoint resource is one path with the HTTP methods it allows (one, several such as `GET,PUT,DELETE`, or `ALL`); a `:param` matches any value and a trailing `*` everything below. UI visibility is never a substitute for server authorization.
 
 ### Bootstrap
 
@@ -184,7 +204,7 @@ The MySQL data provider normalizes CRUD responses for TanStack React Query. Tabl
 
 ### Appearance
 
-The active `ui_settings` document controls workspace layout, density, colors, brand, content, and header behavior. ThemeProvider validates and maps it into Ant Design tokens and CSS variables. Public pages use an independent public appearance scope.
+The active `ui_settings` document (`layout.sider`) controls workspace layout, density, colors, brand, content, and header behavior. ThemeProvider validates and maps it into Ant Design tokens and CSS variables. Public pages use an independent public appearance scope. The sign-in pages follow a second setting, `login_ui` (layout, headline, text, highlights, cover image, help link), which the public `GET /auth/login_options` serves with the brand. Both are edited in Settings › Appearance and checked by the server on save.
 
 ## Safe extension rules
 

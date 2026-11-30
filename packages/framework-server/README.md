@@ -75,6 +75,12 @@ Both read the `.env` in the folder they run from. Put them in your `package.json
 
 Every export, method and error code is documented in the framework UI's in-app documentation at `/docs`, under **Reference › Server API** and **Server utilities**.
 
+A few things the UI builds on:
+- **Endpoint resources** hold one path and one or several HTTP methods (`GET,PUT,DELETE`, or `ALL` alone); the permission check allows a request when any resource the user's permissions unlock matches its method and path.
+- **Live maps**: `realtime.emitToAll(event, payload)` and `realtime.emitToUsers(ids, event, payload)` push marker updates that the UI's `useLiveMarkers(event)` merges by id.
+- **The sign-in page**: `GET /auth/login_options` is public and returns the sign-in columns, the brand and the `login_ui` setting, nothing else.
+- **Migrations**: after upgrading, run `msql-antd-migrate` (`npm run migrate`); each release lists its migrations in CHANGELOG.md.
+
 ## Required environment
 
 `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER` and `DATABASE_PASSWORD`; `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`; `ENCRYPTION_KEY` (32 bytes); `CLIENT_URL`; `EMAIL_USER` and `EMAIL_PASS`. The optional settings are listed in the in-app docs under **Operate › Operations and deployment**.

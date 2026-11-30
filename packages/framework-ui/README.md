@@ -46,7 +46,7 @@ createRoot(document.getElementById('root')).render(
 )
 ```
 
-`routes` render inside `/admin` with the sidebar layout. `publicRoutes` render outside sign-in. Each admin page also needs a BROWSER_ROUTE row (Settings › Resources) and a role that holds it.
+`routes` render inside `/admin` with the sidebar layout; `areas={{ finance: financeRoutes }}` adds more signed-in areas such as `/finance/…`. `publicRoutes` render outside sign-in. Each signed-in page also needs a BROWSER_ROUTE row (Settings › Resources; a short path such as `invoices` means `/admin/invoices`) and a role that holds it.
 
 ```jsx
 import { PageHeader, MetadataTable, useList, useCan, utils } from '@msql-antd/framework-ui'
@@ -69,10 +69,31 @@ export default function Invoices() {
 | Sign-in and access | `useLogin`, `useLogout`, `useIdentity`, `usePermissions`, `useCan`, `Can`, `PageLink` and more |
 | Metadata | `MetadataForm`, `MetadataTable`, `MetadataFields`, `StepsLayout`, `registerFieldType`, `registerFormLayout` |
 | Components | `PageHeader`, `CustomTable`, `RichTextEditor`, `MapView`, `LocationPicker`, `DirectionsMap` and more |
+| Maps | `MapView` with `kinds`, `legend`, `cluster`, `popup` and `selectedId`; `useLiveMarkers`, `useMap`, `registerMapProvider`, `listMapProviders` |
+| Navigation | `toRoutePath`, `useRouteGuard`, `useBrowserRoutes`, `useNavigationRoutes` |
 | UI hooks | `useRecordForm`, `useTableApi`, `useModal`, `useDrawer`, `useNotification`, `useUpload` and more |
 | Shared | `apiClient`, `queryClient`, `queryKeys`, `useAuthStore`, `utils` |
 
-Every export has its props and examples in the in-app documentation at `/docs`, under **Reference › Package reference**.
+Every export has its props and examples in the in-app documentation at `/docs`, under **Reference › Package reference** (UI components › Live maps has a working demo).
+
+## Maps
+
+`config.mapProvider` (or a map's `provider` prop) picks the map:
+
+| Provider | Needs | Notes |
+| --- | --- | --- |
+| `osm` | nothing | OpenStreetMap roads drawn by MapLibre GL (a dependency of this package, loaded only when used); routes from OSRM and addresses from Nominatim. The public servers are for light use: set `osmTileUrl`, `osmRoutingUrl` and `osmGeocodingUrl` for production |
+| `mapbox` | `mapboxAccessToken` | Mapbox tiles, Directions and Geocoding |
+| `google` | `googleMapsApiKey` (and `googleMapId`) | Google Maps |
+| `preview` | nothing | No tiles or network: the real markers on a plain ground, for tests and offline work |
+
+Markers, popups, the legend, clusters and live updates look and behave the same on all four.
+
+```jsx
+const { markers } = useLiveMarkers('fleet.positions', { initial: vans })   // the server: realtime.emitToAll('fleet.positions', { id, position, rotation, status })
+
+<MapView provider="osm" markers={markers} kinds={kinds} legend cluster popup={(marker) => <VanCard van={marker.data} />} />
+```
 
 ## Develop
 
