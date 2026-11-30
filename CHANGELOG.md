@@ -2,6 +2,33 @@
 
 All three packages (`@msql-antd/framework-server`, `@msql-antd/framework-ui`, `@msql-antd/create`) share one version. After upgrading, run `npm run migrate`.
 
+## 0.2.2 — 2026-11-30
+
+Run `npm run migrate` after upgrading: migrations 031 and 032.
+
+### New
+- **Sign-in page from Appearance**: Settings › Appearance › Sign-in page chooses Centered (default), Split or Cover, with a headline, supporting text, up to three highlights, a cover image and a help link (setting `login_ui`). The brand comes from the sidebar's Brand. Forgot password, reset, one-time code and password change use the same layout. The help-desk wording is gone.
+- **Appearance as tabs**: Theme, Colours, Text, Shape & spacing, Sidebar & header, Brand, Sign-in page; the open tab is kept in `?tab=`.
+- **Signed-in areas beyond /admin**: `<FrameworkApp areas={{ finance: routes }}>` serves `/finance/…` with the same layout, sidebar and route guard. **Short page paths**: a resource path `invoices` means `/admin/invoices`; `toRoutePath` is exported.
+- **Several HTTP methods per resource**: an endpoint row can hold `GET,PUT,DELETE`; the Resources form's HTTP Method is a multi-select and ALL stands alone. Metadata multi-selects can mark an option `exclusive`.
+- **Live maps**: `MapView` takes `kinds`, `legend`, `cluster`, `popup` and `selectedId`; markers carry `kind`, `status`, `rotation`, `icon`, `label` and `data`, update by id and glide when they move. `useLiveMarkers(event, { initial })` keeps them current from realtime events. `registerMapProvider` and `listMapProviders` are exported.
+- **OpenStreetMap without a key**: `provider="osm"` draws OpenStreetMap roads with MapLibre GL, routes with OSRM and addresses with Nominatim (`config.osmTileUrl`, `osmRoutingUrl`, `osmGeocodingUrl`; the public servers are for light use). **Preview provider**: `provider="preview"` draws the real markers on a plain ground, with no network.
+- **Profile page redesign**: identity band with photo upload, your details, password with a strength check, what you can do, and appearance.
+- **Docs**: a live map demo, task guides (Add a page to the sidebar, Protect your own API route), "How an API request is allowed", the request lifecycle as a round trip, and flow blocks drawn as cards in phase bands (`# Phase` and `[option]` in `:::flow`).
+
+### Changed
+- `PUT /api/v1/ui-settings/:id` takes `settingKey` (`layout.sider` by default, or `login_ui`). `/auth/login_options` also returns the sign-in page's look.
+- A pinned sidebar page may be in any area, not only `/admin/…`.
+- Mapbox and OpenStreetMap share one provider. A plain Mapbox marker (no kind) is now the same small coloured dot as on Google.
+- New dependency of the UI package: `maplibre-gl` (loaded only when an OpenStreetMap map is shown).
+
+### Fixed
+- The Roles › Capabilities grid can assign actions other than create, read, update and delete ("Other actions").
+
+### Migrations
+- `031_login_ui`: the `login_ui` setting, its startup dataset, and the cover image upload permission.
+- `032_resource_multiple_methods`: `admin_resources.http_method` becomes a SET with a check that ALL stands alone; an empty method becomes NULL (it still allows nothing); the HTTP Method field becomes a multi-select.
+
 ## 0.2.1 — 2026-11-26
 
 ### Fixed

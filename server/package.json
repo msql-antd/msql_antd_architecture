@@ -15,7 +15,7 @@
     "db:setup": "msql-antd-db-setup"
   },
   "dependencies": {
-    "@msql-antd/framework-server": "0.2.1",
+    "@msql-antd/framework-server": "0.2.2",
     "dotenv": "^16.4.5"
   },
   "devDependencies": {
