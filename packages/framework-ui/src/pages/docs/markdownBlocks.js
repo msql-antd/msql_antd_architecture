@@ -147,7 +147,9 @@ export function parseDocument(text) {
       paragraph.push(lines[index].trim());
     }
     index -= 1;
-    blocks.push({ type: 'paragraph', text: paragraph.join(' ') });
+    // A heading followed by text heads that text, so the text reads under it.
+    const paragraphTitle = takeTitle();
+    blocks.push({ type: 'paragraph', ...(paragraphTitle ? { title: paragraphTitle } : {}), text: paragraph.join(' ') });
   }
 
   return { meta, blocks };
@@ -179,7 +181,7 @@ export function blocksToMarkdown(meta, blocks) {
   const body = blocks.map((block) => {
     const heading = block.title ? `## ${block.title}\n\n` : '';
     switch (block.type) {
-      case 'paragraph': return block.text;
+      case 'paragraph': return `${heading}${block.text}`;
       case 'callout': return `:::${block.tone} ${block.title}\n${block.text}\n:::`;
       case 'bullets': return `${heading}${block.items.map((item) => `- ${item}`).join('\n')}`;
       case 'steps': return `${heading}${block.items.map((item, at) => `${at + 1}. **${item.title}** — ${item.text}`).join('\n')}`;

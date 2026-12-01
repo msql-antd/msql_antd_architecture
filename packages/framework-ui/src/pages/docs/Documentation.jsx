@@ -123,7 +123,13 @@ function DocumentationBlock({ block, index }) {
   const headingId = block.title ? headingIdOf(index, block.title) : undefined;
 
   if (block.type === 'paragraph') {
-    return <p className="docs-prose">{block.text}</p>;
+    if (!block.title) return <p className="docs-prose">{block.text}</p>;
+    return (
+      <section className="docs-block" aria-labelledby={headingId}>
+        <h2 id={headingId}>{block.title}</h2>
+        <p className="docs-prose">{block.text}</p>
+      </section>
+    );
   }
 
   if (block.type === 'callout') {
@@ -141,7 +147,7 @@ function DocumentationBlock({ block, index }) {
   if (block.type === 'bullets') {
     return (
       <section className="docs-block" aria-labelledby={headingId}>
-        <h2 id={headingId}>{block.title}</h2>
+        {block.title && <h2 id={headingId}>{block.title}</h2>}
         <ul className="docs-bullets">
           {block.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}
         </ul>
@@ -152,7 +158,7 @@ function DocumentationBlock({ block, index }) {
   if (block.type === 'steps') {
     return (
       <section className="docs-block" aria-labelledby={headingId}>
-        <h2 id={headingId}>{block.title}</h2>
+        {block.title && <h2 id={headingId}>{block.title}</h2>}
         <ol className="docs-steps">
           {block.items.map((item, itemIndex) => (
             <li key={itemIndex}>
@@ -168,7 +174,7 @@ function DocumentationBlock({ block, index }) {
   if (block.type === 'table') {
     return (
       <section className="docs-block" aria-labelledby={headingId}>
-        <h2 id={headingId}>{block.title}</h2>
+        {block.title && <h2 id={headingId}>{block.title}</h2>}
         <div className="docs-table-wrap">
           <table className="docs-table">
             <thead><tr>{block.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>

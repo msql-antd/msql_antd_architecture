@@ -74,7 +74,7 @@ export default function RequestLifecycle({ block, headingId }) {
 
   return (
     <section className="docs-block docs-lifecycle" aria-labelledby={headingId}>
-      <h2 id={headingId}>{block.title}</h2>
+      {block.title && <h2 id={headingId}>{block.title}</h2>}
       {block.example && <p className="docs-lifecycle__example">Example: {block.example}</p>}
 
       <div className="docs-lifecycle__map" aria-hidden="true">

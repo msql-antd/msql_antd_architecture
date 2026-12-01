@@ -30,7 +30,7 @@ export default function FlowDiagram({ block, headingId }) {
 
   return (
     <section className="docs-block docs-flow-block" aria-labelledby={headingId}>
-      <h2 id={headingId}>{block.title}</h2>
+      {block.title && <h2 id={headingId}>{block.title}</h2>}
       <div className={`docs-flow${hasPhases ? ' docs-flow--phased' : ''}`}>
         {hasTags && (
           <div className="docs-flow__head" aria-hidden="true">

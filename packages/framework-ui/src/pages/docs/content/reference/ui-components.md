@@ -327,17 +327,94 @@ providerOptions takes the same settings for one map: { tileUrl, routingUrl, geoc
 
 Mapbox, Google, OpenStreetMap and preview are built in. registerMapProvider(name, { create }) adds another, such as Leaflet: create({ container, center, zoom, options }) returns a controller with setBehaviors, setCenter, setZoom, getZoom, setMarkers(markers, kinds), setRoute, clearRoute, fitBounds, reverseGeocode, resize, getInstance and destroy. listMapProviders() names the registered ones. Use it with provider="leaflet" or config.mapProvider.
 
-## LocationPicker and DirectionsMap
+## LocationPicker
 
-LocationPicker lets someone choose a place by clicking the map or using their current position, then shows the address.
+A form control for choosing a place: someone clicks the map, drags the pin or presses My Location, and the picker looks up the address. Use it anywhere: on its own page, in an antd Form, in a modal or a drawer. It shows a map, so it needs a map provider: OpenStreetMap works without a key.
 
-| Prop | What it does |
-| --- | --- |
-| value | { latitude, longitude, address } |
-| onChange(value) | Called with { latitude, longitude, address } after the address is looked up |
-| provider / providerOptions | Default: config.mapProvider, then Mapbox |
+| Prop | Default | What it does |
+| --- | --- | --- |
+| value | none | The chosen place: { latitude, longitude, address }. Without one, the map opens on Ghana and waits for a pick |
+| onChange(value) | none | Called with { latitude, longitude, address } after each pick, once the address is found |
+| provider / providerOptions | config.mapProvider, then "mapbox" | The map, as for MapView |
 
-DirectionsMap shows one record on the map and, on request, the route to it from the viewer's current position (or a fixed starting point), with distance, duration and turn-by-turn steps. It works with any record that has a position.
+What happens when someone picks:
+
+1. **They choose a point** — By clicking the map, dragging the pin, or pressing My Location (the browser asks for permission first).
+2. **The pin moves there** — The map centres on it when My Location is used.
+3. **The address is looked up** — From the map provider: Mapbox Geocoding, Google's Geocoder or OpenStreetMap's Nominatim. The preview map has no addresses, so address stays empty.
+4. **onChange runs** — With the latitude, the longitude and the address, which also shows under the map.
+
+```jsx On its own
+import { useState } from 'react'
+import { LocationPicker } from '@msql-antd/framework-ui'
+
+export default function PickBranch() {
+  const [place, setPlace] = useState()   // { latitude: 6.6885, longitude: -1.6244, address: 'Harper Road, Adum, Kumasi' }
+  return <LocationPicker value={place} onChange={setPlace} provider="osm" />
+}
+```
+
+In an antd Form, a Form.Item passes value and onChange by itself. Store the result in three columns (latitude DECIMAL(10,7), longitude DECIMAL(10,7), address VARCHAR(255)) and split it on save:
+
+```jsx In a form: add a branch
+import { Form, Input, Button } from 'antd'
+import { LocationPicker, useCreate } from '@msql-antd/framework-ui'
+
+export default function AddBranch() {
+  const create = useCreate({ resource: 'branches' })
+
+  const save = ({ name, location }) => create.mutate({
+    name,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    address: location.address,
+  })
+
+  return (
+    <Form layout="vertical" onFinish={save}>
+      <Form.Item name="name" label="Branch name" rules={[{ required: true }]}><Input /></Form.Item>
+      <Form.Item name="location" label="Location" rules={[{ required: true, message: 'Pick the branch on the map' }]}>
+        <LocationPicker />
+      </Form.Item>
+      <Button type="primary" htmlType="submit" loading={create.isPending}>Add branch</Button>
+    </Form>
+  )
+}
+```
+
+```jsx Editing: start from the stored columns
+<Form
+  layout="vertical"
+  initialValues={{
+    name: branch.name,
+    location: { latitude: branch.latitude, longitude: branch.longitude, address: branch.address },
+  }}
+  onFinish={save}
+>
+```
+
+:::note In metadata forms
+MetadataForm has no location field type built in. To use the picker there, register one with registerFieldType (App setup and registries), storing { latitude, longitude, address } as JSON in one column, or use your own form as above.
+:::
+
+## DirectionsMap
+
+Shows one place and, when the viewer asks, the route to it from where they are (or from a fixed starting point), with the distance, the travel time and turn-by-turn steps. It works with any record that has a position: a customer, a branch, a delivery, a job site.
+
+```jsx The simplest form: a record with latitude and longitude
+import { DirectionsMap, useOne } from '@msql-antd/framework-ui'
+
+export default function BranchDirections({ id }) {
+  const { data, isLoading } = useOne({ resource: 'branches', id })
+  return <DirectionsMap destination={data?.data} loading={isLoading} />   // reads name, latitude, longitude and address
+}
+```
+
+What the viewer sees:
+
+1. **The place** — A marker with its title and description, and a Get directions panel with a Start navigation button.
+2. **Their position** — On Start navigation, the browser asks for their location (unless origin is set). If they refuse, the map says so and explains how to allow it.
+3. **The route** — Drawn on the map, with the distance, the time and each step ("Turn left onto Bantama High Street"). onRoute receives the same result.
 
 | Prop | Default | What it does |
 | --- | --- | --- |
@@ -346,14 +423,14 @@ DirectionsMap shows one record on the map and, on request, the route to it from 
 | title | name, title, label, or first and last name | Text, or a function of the record, for the marker and the button |
 | description | address, location or description | Text, or a function of the record, shown under the map and in the marker |
 | origin | the viewer's current position | A fixed starting point (a depot, an office): { lat, lng } or a record getPosition understands |
-| travelMode | "driving" | driving, walking, bicycling or transit |
+| travelMode | "driving" | driving, walking, bicycling or transit (the public OpenStreetMap routing server drives only) |
 | loading | false | Shows a spinner while you load the record |
 | emptyMessage | "This record has no map location saved yet." | Shown when the record has no position |
-| onRoute(result) | — | Called with the route: distanceMeters, durationSeconds, steps |
-| provider / providerOptions | config.mapProvider, then Mapbox | As for MapView |
+| onRoute(result) | none | Called with the route: distanceMeters, durationSeconds, steps |
+| provider / providerOptions | config.mapProvider, then Mapbox | As for MapView; the preview map draws no routes |
 | height / className | 380 / "" | Map height in pixels / wrapper class |
 
-```jsx A delivery site with its own column names
+```jsx A delivery site with its own column names, from the depot
 <DirectionsMap
   destination={site}
   loading={isLoading}
@@ -363,6 +440,10 @@ DirectionsMap shows one record on the map and, on request, the route to it from 
   origin={{ lat: 5.6037, lng: -0.187 }}
 />
 ```
+
+:::note Directions without DirectionsMap
+For your own layout, give MapView a route ({ origin, destination, travelMode }) or call its ref's setRoute; getCurrentPosition() asks the browser for the viewer's position. See MapView above.
+:::
 
 ## Can and PageLink
 
