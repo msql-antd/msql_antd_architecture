@@ -70,7 +70,7 @@ export default function LocationPicker({
             {
               id: "selected-location",
               position,
-              color: "#5e6ad2",
+              color: "var(--ads-accent, #0f766e)",
               draggable: true,
               title: "Selected location",
             },
@@ -108,7 +108,7 @@ export default function LocationPicker({
           zoom={position ? 14 : 6}
           markers={markers}
           behaviors={behaviors}
-          className="rounded-lg border border-white/10"
+          className="rounded-[var(--ads-radius-md)] border border-[var(--ads-border)]"
           style={{ height: 280 }}
         />
         <Button
@@ -116,19 +116,19 @@ export default function LocationPicker({
           icon={<AimOutlined />}
           loading={locating}
           onClick={useCurrentLocation}
-          className="absolute top-2 left-2 z-20 border-white/10 bg-[#0f1011] text-xs text-white"
+          className="!absolute left-2 top-2 z-20 shadow-[var(--ads-shadow-sm)]"
         >
           My Location
         </Button>
       </div>
 
       {address ? (
-        <div className="flex items-start gap-2 px-1 text-xs text-[#8a8f98]">
-          <EnvironmentOutlined className="mt-0.5 flex-shrink-0 text-[#5e6ad2]" />
+        <div className="flex items-start gap-2 px-1 text-[length:var(--ads-font-size-caption)] text-[var(--ads-text-muted)]">
+          <EnvironmentOutlined className="mt-0.5 flex-shrink-0 text-[var(--ads-accent)]" />
           <span>{address}</span>
         </div>
       ) : (
-        <p className="px-1 text-xs text-[#62666d]">
+        <p className="m-0 px-1 text-[length:var(--ads-font-size-caption)] text-[var(--ads-text-muted)]">
           Click on the map or drag the pin to set location
         </p>
       )}

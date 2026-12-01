@@ -106,7 +106,7 @@ const MapView = forwardRef(function MapView(
       )}
       {status === "loading" && (
         loadingFallback || (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0f1011]">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--ads-surface-raised,#f2f2ef)]">
             <Spin />
           </div>
         )
@@ -115,7 +115,7 @@ const MapView = forwardRef(function MapView(
         errorFallback || (
           <div
             role="alert"
-            className="absolute inset-0 z-10 flex items-center justify-center bg-[#0f1011] p-6 text-center text-sm text-red-300"
+            className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--ads-surface-raised,#f2f2ef)] p-6 text-center text-sm text-[var(--ads-danger,#b42318)]"
           >
             {error?.message || "The map could not be loaded"}
           </div>
