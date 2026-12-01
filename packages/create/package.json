@@ -1,6 +1,6 @@
 {
   "name": "@msql-antd/create",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Creates a new project on the msql-antd framework: npm init @msql-antd <folder>.",
   "bin": {
     "create-msql-antd": "index.js"

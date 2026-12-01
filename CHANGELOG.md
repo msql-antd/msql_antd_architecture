@@ -2,6 +2,18 @@
 
 All three packages (`@msql-antd/framework-server`, `@msql-antd/framework-ui`, `@msql-antd/create`) share one version. After upgrading, run `npm run migrate`.
 
+## 0.2.3 — 2026-12-01
+
+No migrations.
+
+### Changed
+- `LocationPicker` (its My Location button, pin, border and address text) and `MapView`'s loading and error overlays use the theme's colours instead of fixed dark ones, in light and dark mode.
+
+### Docs
+- `LocationPicker` and `DirectionsMap` each have a full section in UI components: what the person sees, props, the value shape `{ latitude, longitude, address }`, and examples (on its own, in an antd form saving latitude, longitude and address, editing, custom column names, a fixed starting point).
+- A heading in the docs now heads the text that follows it: intro paragraphs no longer render above their heading, and blocks without a heading no longer print an empty one.
+- The repository and package READMEs describe what the framework gives you, the map providers (OpenStreetMap needs no key), signed-in areas and the release steps.
+
 ## 0.2.2 — 2026-11-30
 
 Run `npm run migrate` after upgrading: migrations 031 and 032.
